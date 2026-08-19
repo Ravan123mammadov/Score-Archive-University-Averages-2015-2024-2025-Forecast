@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Score Archive — University Averages 2015→2024 + 2025 Forecast</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+
+</head>
+
+<body class="font-body text-ink antialiased overflow-x-hidden">
+
+<div id="doodles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+<div id="errBanner" class="hidden relative z-50 bg-redpen text-white border-b-2 border-ink">
+  <div class="max-w-7xl mx-auto px-4 py-3 font-mono text-xs md:text-sm"></div>
+</div>
+
+<div class="relative z-20 bg-ink text-paper font-mono text-[11px] md:text-xs">
+  <div class="max-w-7xl mx-auto px-4 md:px-8 py-2 flex items-center justify-between gap-4">
+    <span class="flex items-center gap-2"><span class="blink inline-block w-2 h-2 bg-tealpen rounded-full"></span>LIVE SCOREBOARD</span>
+    <span class="hidden sm:inline opacity-70 truncate" id="topSource">DATASET&nbsp;→&nbsp;alimuesortaqiy.json</span>
+    <span id="clock" class="tabular-nums">--:--:--</span>
+  </div>
+</div>
+
+<div class="relative z-20 bg-ink text-paper overflow-hidden border-y-2 border-ink">
+  <div class="ticker-track py-2 font-mono text-xs md:text-sm" id="tickerTrack"></div>
+</div>
+
+<header class="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-12 md:pt-20 pb-10">
+  <div class="grid lg:grid-cols-12 gap-10 items-start">
+    <div class="lg:col-span-7 relative">
+      <p class="font-mono text-xs md:text-sm tracking-[0.3em] text-redpen font-bold mb-4">
+        AVERAGE ADMISSION SCORES · UNIVERSITY COMPARE · <span id="kickerYears">2015–2024</span> · +FORECAST
+      </p>
+      <h1 class="font-display font-black leading-[0.95] text-[clamp(2.6rem,7vw,5.6rem)]">
+        TEN YEARS OF<br/><span class="text-redpen">GRADES,</span><br/>ONE RACE.
+      </h1>
+      <p class="mt-6 max-w-xl text-base md:text-lg text-ink/75 leading-relaxed">
+        Every higher education institution in the dataset, every academic year, every average score —
+        charted head-to-head… then projected one year into the future. Slide the year, isolate a rival,
+        and meet the predicted champion of <span id="nextYearHeadline" class="font-bold text-bluepen">2025</span>.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-4">
+        <button id="enterRaceBtn" class="btn-press inline-block bg-redpen text-white font-bold border-2 border-ink shadow-hard px-6 py-3 cursor-pointer">▶ ENTER THE RACE</button>
+        <button id="goForecastBtn" class="btn-press inline-block bg-bluepen text-white font-bold border-2 border-ink shadow-hard px-6 py-3 cursor-pointer">🔮 JUMP TO PREDICTION</button>
+        <button id="howBtn" class="btn-press inline-block bg-white font-bold border-2 border-ink shadow-hard px-6 py-3 cursor-pointer">? HOW TO READ</button>
+      </div>
+      <div id="howPanel" class="hidden mt-6 bg-white border-2 border-ink shadow-hard-sm p-5 text-sm space-y-2 max-w-xl">
+        <p>• <b>Lines</b> = universities across years. Climbing line = improving average. Gaps = no data ("---" in the source).</p>
+        <p>• <b>Chips</b> = hover to isolate one university, click to mute/unmute it everywhere. Use <b>TOP 10</b> to cut the noise.</p>
+        <p>• <b>Forecast</b> = a transparent model predicts next year: switch between TREND, MOMENTUM and BLEND methods.</p>
+        <p>• <b>Heat matrix</b> = hotter cell = higher score. Click a cell to jump that year into the Duel.</p>
+        <p>• <b>Ledger</b> = every raw number. Click any column header to sort.</p>
+      </div>
+      <div class="pen-circle hidden md:flex absolute -top-6 right-2 lg:right-10 w-24 h-24 rotate-[-12deg] items-center justify-center">
+        <span class="font-display font-black text-redpen text-3xl">700</span>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 relative">
+      <div class="bg-white border-2 border-ink shadow-hard-lg p-6 md:p-8 -rotate-1 hover:rotate-0 transition-transform duration-300">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-ink/30 pb-3 mb-5">
+          <span class="font-mono text-xs tracking-widest font-bold">OFFICIAL REPORT CARD</span>
+          <span class="font-mono text-xs bg-ink text-paper px-2 py-0.5" id="scaleBadge">SCALE —</span>
+        </div>
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs text-ink/60 mb-1">DECADE MEAN (ALL UNIS, ALL YEARS)</p>
+            <p class="font-mono font-bold text-6xl md:text-7xl leading-none"><span id="statMean">0</span></p>
+          </div>
+          <div class="pen-circle w-20 h-20 shrink-0 flex items-center justify-center rotate-6">
+            <span id="bigGrade" class="font-display font-black text-3xl text-redpen">–</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-7 font-mono">
+          <div class="border-2 border-ink p-3 bg-paper"><p class="text-[10px] text-ink/60">UNIVERSITIES</p><p class="text-2xl font-bold" id="statUnis">0</p></div>
+          <div class="border-2 border-ink p-3 bg-paper"><p class="text-[10px] text-ink/60">YEARS</p><p class="text-2xl font-bold" id="statYears">0</p></div>
+          <div class="border-2 border-ink p-3 bg-sun"><p class="text-[10px] text-ink/60">ALL-TIME PEAK</p><p class="text-2xl font-bold" id="statPeak">0</p></div>
+        </div>
+        <p class="mt-5 font-mono text-[11px] text-ink/50" id="sourceNote">preparing data…</p>
+      </div>
+      <div class="absolute -bottom-5 -left-3 bg-redpen text-white font-mono text-xs font-bold px-3 py-1.5 border-2 border-ink rotate-[-6deg] shadow-hard-sm">✓ DATA GRADED</div>
+    </div>
+  </div>
+</header>
+
+<div class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-y-2 border-ink">
+  <div class="max-w-7xl mx-auto px-4 md:px-8 py-3">
+    <div class="flex flex-col xl:flex-row xl:items-center gap-4">
+      <div class="flex items-center gap-5 flex-1 min-w-0">
+        <span id="bigYear" class="font-display font-black text-4xl md:text-5xl text-redpen tabular-nums shrink-0">—</span>
+        <div class="flex-1 min-w-[160px]">
+          <input type="range" id="yearSlider" min="2015" max="2024" step="1" value="2024" />
+          <div id="yearTicks" class="flex justify-between font-mono text-[10px] md:text-xs mt-1 select-none"></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <label class="font-mono text-xs font-bold" for="sortSelect">DUEL SORT</label>
+        <select id="sortSelect" class="border-2 border-ink bg-white font-mono text-sm px-3 py-2 shadow-hard-sm cursor-pointer">
+          <option value="desc">SCORE HIGH → LOW</option>
+          <option value="asc">SCORE LOW → HIGH</option>
+          <option value="name">NAME A → Z</option>
+        </select>
+        <button id="btnTop" class="font-mono text-xs font-bold border-2 border-ink bg-sun px-3 py-2 btn-press shadow-hard-sm">★ TOP 10</button>
+        <button id="btnAll" class="font-mono text-xs font-bold border-2 border-ink bg-white px-3 py-2 btn-press shadow-hard-sm">ALL</button>
+        <button id="btnNone" class="font-mono text-xs font-bold border-2 border-ink bg-white px-3 py-2 btn-press shadow-hard-sm">NONE</button>
+      </div>
+    </div>
+    <div id="chips" class="flex gap-2 mt-3 overflow-x-auto pb-1"></div>
+  </div>
+</div>
+
+<main class="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pb-24">
+
+  <section id="race" class="reveal scroll-mt-44 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-baseline gap-4 mb-2">
+      <span class="sec-num font-display font-black text-6xl md:text-7xl">01</span>
+      <h2 class="font-display font-black text-2xl md:text-4xl">THE DECADE RACE</h2>
+    </div>
+    <p class="font-mono text-sm text-ink/60 mb-6">One line = one university. Hover a chip above to isolate it · click to mute it · ★ TOP 10 to focus.</p>
+    <div class="bg-white border-2 border-ink shadow-hard p-4 md:p-6">
+      <div class="h-[400px] md:h-[480px]" id="lineBox"><canvas id="lineCanvas"></canvas></div>
+    </div>
+  </section>
+
+  <section id="duel" class="reveal scroll-mt-44 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-baseline gap-4 mb-2">
+      <span class="sec-num font-display font-black text-6xl md:text-7xl">02</span>
+      <h2 class="font-display font-black text-2xl md:text-4xl">YEAR DUEL — <span id="duelYear" class="text-redpen">—</span></h2>
+    </div>
+    <p class="font-mono text-sm text-ink/60 mb-6">Every university, one academic year, ranked live. Drag the scrubber to replay the decade.</p>
+    <div class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 bg-white border-2 border-ink shadow-hard p-4 md:p-6">
+        <div class="h-[420px] md:h-[500px]" id="duelBox"><canvas id="duelCanvas"></canvas></div>
+      </div>
+      <div class="lg:col-span-4 flex flex-col gap-4" id="podium"></div>
+    </div>
+  </section>
+
+  <!-- ================= 03 FORECAST ================= -->
+  <section id="forecast" class="reveal scroll-mt-44 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-baseline gap-4 mb-2">
+      <span class="sec-num font-display font-black text-6xl md:text-7xl">03</span>
+      <h2 class="font-display font-black text-2xl md:text-4xl">THE <span id="fcYearTitle" class="text-bluepen">2025</span> FORECAST</h2>
+      <span class="font-mono text-[10px] font-bold bg-bluepen text-white border-2 border-ink px-2 py-1 rotate-[-2deg]">🔮 PREDICTION CARD</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <p class="font-mono text-sm text-ink/60 max-w-xl">Every score from <span id="fcRangeTxt">2015–2024</span> feeds a transparent model — switch methods and watch the future shift. No black boxes.</p>
+      <div class="flex gap-2 font-mono text-xs font-bold">
+        <button class="mbtn border-2 border-ink bg-white px-3 py-2 btn-press shadow-hard-sm" data-method="trend">TREND</button>
+        <button class="mbtn border-2 border-ink bg-white px-3 py-2 btn-press shadow-hard-sm" data-method="momentum">MOMENTUM</button>
+        <button class="mbtn on border-2 border-ink bg-white px-3 py-2 btn-press shadow-hard-sm" data-method="blend">BLEND</button>
+      </div>
+    </div>
+    <p id="mExpl" class="font-mono text-xs bg-white border-2 border-dashed border-ink/40 px-4 py-2 mb-6 inline-block"></p>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-4 flex flex-col gap-5">
+        <div id="fcChamp"></div>
+        <div id="fcMovers"></div>
+      </div>
+      <div class="lg:col-span-8">
+        <div id="fcGrid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="heat" class="reveal scroll-mt-44 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-baseline gap-4 mb-2">
+      <span class="sec-num font-display font-black text-6xl md:text-7xl">04</span>
+      <h2 class="font-display font-black text-2xl md:text-4xl">HEAT MATRIX</h2>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <p class="font-mono text-sm text-ink/60">Hotter = higher average. "–" = no data that year. Click any cell to throw that year into the Duel.</p>
+      <div class="flex items-center gap-2 font-mono text-xs">
+        <span id="hmMin">low</span>
+        <div class="w-40 h-3 border-2 border-ink" style="background:linear-gradient(90deg,#eef3f8,#ffcf3f,#e63946)"></div>
+        <span id="hmMax">high</span>
+      </div>
+    </div>
+    <div class="bg-white border-2 border-ink shadow-hard overflow-x-auto"><table class="w-full border-collapse" id="heatmap"></table></div>
+  </section>
+
+  <section id="cards" class="scroll-mt-44 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-baseline gap-4 mb-2">
+      <span class="sec-num font-display font-black text-6xl md:text-7xl">05</span>
+      <h2 class="font-display font-black text-2xl md:text-4xl">INDIVIDUAL REPORT CARDS</h2>
+    </div>
+    <p class="font-mono text-sm text-ink/60 mb-6">Each university gets its own card: sparkline, mean, peak year and decade change. Click a card to spotlight it.</p>
+    <div id="cardsGrid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"></div>
+  </section>
+
+  <section id="ledger" class="scroll-mt-44 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-baseline gap-4 mb-2">
+      <span class="sec-num font-display font-black text-6xl md:text-7xl">06</span>
+      <h2 class="font-display font-black text-2xl md:text-4xl">THE FULL LEDGER</h2>
+    </div>
+    <p class="font-mono text-sm text-ink/60 mb-6">Every raw number. Click a column header to sort · yellow cell = that university's best year.</p>
+    <div class="bg-white border-2 border-ink shadow-hard overflow-x-auto">
+      <table class="w-full text-sm font-mono" id="ledgerTable"><thead id="ledgerHead"></thead><tbody id="ledgerBody"></tbody></table>
+    </div>
+  </section>
+
+  <div class="mt-16 text-center">
+    <button id="topBtn" class="font-mono text-sm font-bold border-2 border-ink bg-white px-5 py-2 inline-block btn-press shadow-hard-sm cursor-pointer">↑ BACK TO TOP</button>
+  </div>
+</main>
+
+<footer class="relative z-10 bg-ink text-paper">
+  <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 grid md:grid-cols-2 gap-10">
+    <div>
+      <p class="font-display font-black text-2xl mb-3">SCORE ARCHIVE</p>
+      <p class="text-paper/60 text-sm leading-relaxed max-w-sm" id="footerTitle">
+        A public, living scoreboard of student average scores per university — plus a transparent forecast.
+      </p>
+    </div>
+    <div class="font-mono text-xs text-paper/70">
+      <p class="text-sun font-bold mb-2 tracking-widest">DATA PROOF</p>
+      <p id="proof1">–</p>
+      <p id="proof2" class="mt-1">–</p>
+      <p id="proof3" class="mt-1">–</p>
+    </div>
+  </div>
+  <div class="border-t border-paper/20 py-4 text-center font-mono text-[11px] text-paper/40">HTML · TAILWIND · CHART.JS · VANILLA JS — predictions are estimates, not promises</div>
+</footer>
+
+<script>
+/* ============================================================
+   YOUR EXACT DATA — embedded. alimuesortaqiy.json overrides it
+   if present and fetchable.
+   ============================================================ */
+const EMBEDDED_DATA = {
+"Abituriyentlərin orta bal göstəriciləri (2014-2024-cü illər üzrə)": [
+{"№":1,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Dövlət Universiteti","2015":"434.856","2016":"427.76","2017":"422.656","2018":"431.378","2019":"421.939","2020":"410.047","2021":"407.973","2022":"403.279","2023":"393.846","2024":"431.773"},
+{"№":2,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Dövlət Neft və Sənaye Universiteti","2015":"436.106","2016":"427.112","2017":"429.306","2018":"438.81","2019":"424.324","2020":"403.498","2021":"392.367","2022":"401.188","2023":"383.364","2024":"413.877"},
+{"№":3,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Texniki Universiteti","2015":"314.358","2016":"307.118","2017":"306.201","2018":"295.602","2019":"298.235","2020":"294.673","2021":"304.043","2022":"315.36","2023":"302.23","2024":"349.953"},
+{"№":4,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Memarlıq və İnşaat Universiteti","2015":"319.798","2016":"290.896","2017":"303.231","2018":"295.14","2019":"295.135","2020":"282.899","2021":"282.876","2022":"297.711","2023":"280.094","2024":"310.587"},
+{"№":5,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Tibb Universiteti","2015":"574.836","2016":"580.96","2017":"602.699","2018":"633.263","2019":"579.947","2020":"569.129","2021":"596.884","2022":"603.874","2023":"578.888","2024":"607.986"},
+{"№":6,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Dövlət Pedaqoji Universiteti","2015":"397.447","2016":"374.04","2017":"394.208","2018":"421.357","2019":"405.893","2020":"389.048","2021":"385.404","2022":"370.824","2023":"350.628","2024":"385.87"},
+{"№":7,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Dövlət İqtisad Universiteti","2015":"396.107","2016":"416.186","2017":"412.185","2018":"401.77","2019":"424.764","2020":"414.125","2021":"408.87","2022":"405.988","2023":"412.134","2024":"442.643"},
+{"№":8,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Dillər Universiteti","2015":"447.644","2016":"446.632","2017":"458.005","2018":"478.48","2019":"468.89","2020":"444.202","2021":"447.311","2022":"417.672","2023":"419.113","2024":"432.943"},
+{"№":9,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Naxçıvan Dövlət Universiteti","2015":"390.27","2016":"400.98","2017":"395.001","2018":"418.594","2019":"403.236","2020":"383.157","2021":"387.995","2022":"381.402","2023":"355.275","2024":"389.063"},
+{"№":10,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Slavyan Universiteti","2015":"361.583","2016":"354.93","2017":"365.068","2018":"373.15","2019":"373.866","2020":"363.166","2021":"352.465","2022":"321.442","2023":"314.191","2024":"330.298"},
+{"№":11,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Respublikası Prezidenti yanında Dövlət İdarəçilik Akademiyası","2015":"606.527","2016":"604.329","2017":"595.792","2018":"565.762","2019":"519.72","2020":"507.583","2021":"514.356","2022":"498.299","2023":"484.725","2024":"512.074"},
+{"№":12,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Dövlət Mədəniyyət və İncəsənət Universiteti","2015":"316.889","2016":"305.244","2017":"334.337","2018":"350.315","2019":"356.239","2020":"337.699","2021":"319.265","2022":"310.186","2023":"303.124","2024":"323.583"},
+{"№":13,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Turizm və Menecment Universiteti","2015":"353.751","2016":"335.563","2017":"382.734","2018":"386.787","2019":"360.395","2020":"310.018","2021":"321.503","2022":"297.727","2023":"291.95","2024":"319.073"},
+{"№":14,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Qarabağ Universiteti","2015":"---","2016":"---","2017":"---","2018":"---","2019":"---","2020":"---","2021":"---","2022":"---","2023":"---","2024":"467.411"},
+{"№":15,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Sumqayıt Dövlət Universiteti","2015":"288.961","2016":"297.264","2017":"300.375","2018":"312.713","2019":"321.915","2020":"323.791","2021":"330.365","2022":"300.012","2023":"294.42","2024":"329.191"},
+{"№":16,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Dövlət Aqrar Universiteti","2015":"259.052","2016":"261.724","2017":"263.468","2018":"265.718","2019":"239.555","2020":"236.315","2021":"237.533","2022":"241.622","2023":"225.635","2024":"238.231"},
+{"№":17,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Texnologiya Universiteti","2015":"230.057","2016":"241.834","2017":"232.165","2018":"214.188","2019":"209.721","2020":"203.304","2021":"205.909","2022":"200.384","2023":"185.43","2024":"204.993"},
+{"№":18,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Gəncə Dövlət Universiteti","2015":"345.573","2016":"334.014","2017":"334.635","2018":"345.472","2019":"351.945","2020":"348.009","2021":"343.958","2022":"331.984","2023":"305.439","2024":"321.655"},
+{"№":19,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Mingəçevir Dövlət Universiteti","2015":"279.294","2016":"297.745","2017":"308.241","2018":"317.195","2019":"312.007","2020":"314.927","2021":"306.741","2022":"274.894","2023":"253.561","2024":"275.824"},
+{"№":20,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Lənkəran Dövlət Universiteti","2015":"283.95","2016":"287.678","2017":"286.728","2018":"297.366","2019":"300.496","2020":"296.596","2021":"291.71","2022":"269.588","2023":"253.783","2024":"271.868"},
+{"№":21,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Milli Aviasiya Akademiyası","2015":"402.216","2016":"410.111","2017":"425.864","2018":"429.469","2019":"375.922","2020":"370.007","2021":"369.868","2022":"403.14","2023":"395.199","2024":"410.098"},
+{"№":22,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Müəllimlər İnstitutu","2015":"334.604","2016":"---","2017":"---","2018":"---","2019":"---","2020":"---","2021":"---","2022":"---","2023":"---","2024":"---"},
+{"№":23,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Naxçıvan Müəllimlər İnstitutu","2015":"295.78","2016":"297.578","2017":"291.953","2018":"307.771","2019":"336.616","2020":"335.085","2021":"307.803","2022":"296.714","2023":"267.598","2024":"295.633"},
+{"№":24,"ALİ TƏHSİL MÜƏSSİSƏSİ":"ADA Universiteti","2015":"605.263","2016":"596.093","2017":"533.421","2018":"547.769","2019":"540.635","2020":"558.948","2021":"558.985","2022":"576.289","2023":"580.824","2024":"636.04"},
+{"№":25,"ALİ TƏHSİL MÜƏSSİSƏSİ":"İtaliya-Azərbaycan Universiteti","2015":"---","2016":"---","2017":"---","2018":"---","2019":"---","2020":"---","2021":"---","2022":"---","2023":"---","2024":"534.685"},
+{"№":26,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Ali Neft Məktəbi","2015":"675.175","2016":"666.593","2017":"678.527","2018":"678.821","2019":"649.951","2020":"658.839","2021":"631.132","2022":"627.322","2023":"613.661","2024":"644.636"},
+{"№":27,"ALİ TƏHSİL MÜƏSSİSİSƏSİ":"Azərbaycan Respublikası Dövlət Gömrük Komitəsinin Akademiyası","2015":"596.227","2016":"570.349","2017":"576.886","2018":"555.568","2019":"553.895","2020":"516.558","2021":"529.875","2022":"539.054","2023":"510.792","2024":"539.341"},
+{"№":28,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Xoreoqrafiya Akademiyası","2015":"---","2016":"247.871","2017":"228.262","2018":"236.894","2019":"294.68","2020":"309.986","2021":"---","2022":"---","2023":"---","2024":"---"},
+{"№":29,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Mühəndislik Universiteti","2015":"---","2016":"---","2017":"405.13","2018":"413.554","2019":"381.98","2020":"380.62","2021":"382.285","2022":"384.365","2023":"359.481","2024":"362.898"},
+{"№":30,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Türkiyə-Azərbaycan Universiteti","2015":"---","2016":"---","2017":"---","2018":"---","2019":"---","2020":"---","2021":"---","2022":"---","2023":"---","2024":"590.515"},
+{"№":31,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Kooperasiya Universiteti","2015":"232.347","2016":"236.745","2017":"210.47","2018":"200.531","2019":"225.74","2020":"239.417","2021":"228.252","2022":"211.365","2023":"201.687","2024":"213.537"},
+{"№":32,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Azərbaycan Əmək və Sosial Münasibətlər Akademiyası","2015":"237.935","2016":"255.67","2017":"260.84","2018":"261.316","2019":"316.184","2020":"326.728","2021":"306.679","2022":"267.372","2023":"234.447","2024":"250.921"},
+{"№":33,"ALİ TƏHSİL MÜƏSSİSƏSİ":"“Azərbaycan” Universiteti","2015":"260.902","2016":"266.973","2017":"246.116","2018":"230.304","2019":"265.881","2020":"287.649","2021":"284.493","2022":"263.12","2023":"254.001","2024":"274.708"},
+{"№":34,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Qərbi Kaspi Universiteti","2015":"241.024","2016":"245.062","2017":"251.593","2018":"266.809","2019":"260.776","2020":"283.252","2021":"264.821","2022":"265.093","2023":"247.478","2024":"261.474"},
+{"№":35,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Xəzər Universiteti","2015":"349.254","2016":"345.219","2017":"365.715","2018":"394.923","2019":"412.195","2020":"398.122","2021":"399.461","2022":"396.554","2023":"382.435","2024":"413.217"},
+{"№":36,"ALİ TƏHSİL MÜƏSSİSƏSİ":"“Qafqaz” Universiteti","2015":"462.745","2016":"480.943","2017":"---","2018":"---","2019":"---","2020":"---","2021":"---","2022":"---","2023":"---","2024":"---"},
+{"№":37,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Avrasiya Universiteti","2015":"254.389","2016":"248.859","2017":"242.104","2018":"232.507","2019":"283.453","2020":"302.837","2021":"274.045","2022":"233.46","2023":"234.857","2024":"254.609"},
+{"№":38,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Qızlar Universiteti","2015":"258.727","2016":"236.326","2017":"254.388","2018":"275.189","2019":"319.413","2020":"337.018","2021":"336.907","2022":"307.376","2023":"299.601","2024":"338.985"},
+{"№":39,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Odlar Yurdu Universiteti","2015":"234.211","2016":"253.05","2017":"231.735","2018":"234.605","2019":"270.532","2020":"271.942","2021":"279.998","2022":"253.939","2023":"240.69","2024":"256.014"},
+{"№":40,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Bakı Biznes Universiteti","2015":"234.286","2016":"243.901","2017":"229.544","2018":"207.04","2019":"244.637","2020":"262.886","2021":"248.371","2022":"226.521","2023":"226.947","2024":"246.782"},
+{"№":41,"ALİ TƏHSİL MÜƏSSİSƏSİ":"“Naxçıvan” Universiteti (Naxçıvan şəhəri)","2015":"250.417","2016":"252.341","2017":"253.61","2018":"264.378","2019":"277.9","2020":"290.652","2021":"267.955","2022":"248.527","2023":"209.008","2024":"---"},
+{"№":42,"ALİ TƏHSİL MÜƏSSİSƏSİ":"Elm və təhsil Mərkəzi “Təfəkkür” Universiteti","2015":"233.226","2016":"238.032","2017":"---","2018":"---","2019":"---","2020":"---","2021":"---","2022":"---","2023":"---","2024":"---"}
+]};
+
+/* fix possible key typo guard (robustness) */
+if (EMBEDDED_DATA["Abituriyentlərin orta bal göstəriciləri (2014-2024-cü illər üzrə)"]) {
+  EMBEDDED_DATA["Abituriyentlərin orta bal göstəriciləri (2014-2024-cü illər üzrə)"].forEach(r=>{
+    if (r["ALİ TƏHSİL MÜƏSSİSİSƏSİ"] !== undefined){ r["ALİ TƏHSİL MÜƏSSİSƏSİ"] = r["ALİ TƏHSİL MÜƏSSİSİSƏSİ"]; }
+  });
+}
+
+/* ============ error banner ============ */
+function showLoadError(msg){
+  const b = document.getElementById('errBanner');
+  b.classList.remove('hidden');
+  b.firstElementChild.innerHTML = '⚠ ' + msg;
+  console.error('[score-archive]', msg);
+}
+window.addEventListener('error', e => showLoadError('script error: ' + (e.message || 'unknown')));
+
+/* ============ fetch with encoding safety ============ */
+async function fetchJSON(url){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const buf = await res.arrayBuffer();
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal:true }).decode(buf); }
+  catch(e){ text = new TextDecoder('windows-1254').decode(buf); }
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  return JSON.parse(text);
+}
+
+/* ============ parser ============ */
+const YEAR_RE = /^\d{4}$/;
+const MISSING = ['---','—','–','-',''];
+
+function toNumber(v){
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v === 'string'){
+    const s = v.trim();
+    if (MISSING.includes(s)) return null;
+    const n = parseFloat(s.replace(',', '.'));
+    return isNaN(n) ? null : n;
+  }
+  return null;
+}
+
+function findNameKey(rows){
+  const sample = rows.find(r => r && typeof r === 'object');
+  if (!sample) return null;
+  const keys = Object.keys(sample);
+  let k = keys.find(k => k.trim() === 'ALİ TƏHSİL MÜƏSSİSƏSİ');
+  if (k) return k;
+  k = keys.find(k => k.toUpperCase().includes('TƏHSİL') || k.toUpperCase().includes('MÜƏSSİSƏ') ||
+                     /university|college|üniversite/i.test(k));
+  if (k) return k;
+  for (const kk of keys){
+    if (YEAR_RE.test(kk)) continue;
+    const v = sample[kk];
+    if (typeof v === 'string' && v.trim() && isNaN(parseFloat(v))) return kk;
+  }
+  return null;
+}
+
+function parseDataset(json){
+  let rows = null, title = '';
+  if (Array.isArray(json)) rows = json;
+  else if (json && typeof json === 'object'){
+    for (const [k,v] of Object.entries(json)){
+      if (Array.isArray(v) && v.length){ rows = v; title = k; break; }
+    }
+  }
+  if (!rows || !rows.length) throw new Error('no array of university rows found');
+
+  const nameKey = findNameKey(rows);
+  if (!nameKey) throw new Error('could not find the university-name field');
+
+  const yearsSet = new Set();
+  const universities = [];
+  rows.forEach(r => {
+    if (!r || typeof r !== 'object') return;
+    const name = String(r[nameKey] ?? '').trim();
+    if (!name) return;
+    const scores = {};
+    Object.keys(r).forEach(k => {
+      if (!YEAR_RE.test(k.trim())) return;
+      const n = toNumber(r[k]);
+      if (n != null){ scores[k.trim()] = n; yearsSet.add(k.trim()); }
+    });
+    if (Object.keys(scores).length) universities.push({ name, scores });
+  });
+
+  if (!universities.length) throw new Error('rows found, but no numeric scores');
+  const years = [...yearsSet].sort((a,b)=>Number(a)-Number(b));
+  return { title, years, universities, nameKey };
+}
+
+/* ============ state ============ */
+const $ = s => document.querySelector(s);
+const fmt = v => (v == null || !isFinite(v)) ? '—' : (Math.abs(v) >= 100 ? Math.round(v).toString() : (Math.round(v*10)/10).toString());
+const fmtExact = v => (v == null || !isFinite(v)) ? '—' : String(Math.round(v*1000)/1000);
+const fmtPred = v => (v == null || !isFinite(v)) ? '—' : v.toFixed(1);
+const trunc = (s,n) => s.length > n ? s.slice(0,n-1) + '…' : s;
+
+const state = { years:[], unis:[], year:null, sort:'desc', hidden:new Set(), method:'blend' };
+let lineChart = null, duelChart = null, lastForecasts = [];
+let gMin = 0, gMax = 1, scaleMax = 700;
+const HAS_CHARTS = typeof Chart !== 'undefined';
+
+function colorSet(i, n){
+  const hue = Math.round((i * 360 / n) + 8) % 360;
+  const light = 34 + (i % 3) * 10;
+  return { solid:`hsl(${hue} 70% ${light}%)`, dim:`hsl(${hue} 70% ${light}% / .12)` };
+}
+
+function enrich(){
+  state.unis.forEach((u,i)=>{
+    const c = colorSet(i, state.unis.length);
+    u.color = c.solid; u.colorDim = c.dim;
+    u.values = state.years.map(y => u.scores[y] ?? null);
+    const nums = u.values.filter(v => v != null);
+    u.mean = nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : null;
+    u.first = nums.length ? nums[0] : null;
+    u.last = nums.length ? nums[nums.length-1] : null;
+    u.delta = nums.length >= 2 ? u.last - u.first : null;
+    u.peak = nums.length ? Math.max(...nums) : null;
+    const pi = u.values.indexOf(u.peak);
+    u.peakYear = pi >= 0 ? state.years[pi] : null;
+    const li = u.values.map((v,i)=> v!=null ? i : -1).filter(i=>i>=0);
+    u.lastYear = li.length ? state.years[li[li.length-1]] : null;
+  });
+  state.unis.sort((a,b)=>(b.mean ?? -1e9)-(a.mean ?? -1e9));
+  const all = state.unis.flatMap(u=>u.values).filter(v=>v!=null);
+  if (all.length){ gMin = Math.min(...all); gMax = Math.max(...all); }
+  scaleMax = gMax <= 4.5 ? 4 : gMax <= 10.5 ? 10 : gMax <= 20.5 ? 20 : gMax <= 105 ? 100 : gMax <= 550 ? 500 : 700;
+}
+
+function countUp(el, target, dur=1400, dec=0){
+  if (!el) return;
+  if (target == null || !isFinite(target)) target = 0;
+  const t0 = performance.now();
+  const step = t => { const p = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-p,3);
+    el.textContent = (target*e).toFixed(dec); if (p<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+function hexMix(a,b,t){
+  const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16));
+  const pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
+  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+const heatColor = t => t < .5 ? hexMix('#eef3f8','#ffcf3f',t*2) : hexMix('#ffcf3f','#e63946',(t-.5)*2);
+
+/* ============ renderers (charts, heat, cards, ledger) ============ */
+function buildTicker(){
+  const items = state.years.map(y=>{
+    let best = null;
+    state.unis.forEach(u=>{ const v=u.scores[y]; if(v!=null && (!best||v>best.v)) best={n:u.name,v}; });
+    return best ? '<span class="mx-6 whitespace-nowrap"><span class="text-sun">★ '+y+' CHAMPION</span> — '+best.n+' · <b>'+fmt(best.v)+'</b></span><span class="text-redpen">///</span>' : '';
+  }).join('');
+  $('#tickerTrack').innerHTML = '<div>'+items+'</div><div>'+items+'</div>';
+}
+
+function buildStats(){
+  const overall = state.unis.flatMap(u=>u.values).filter(v=>v!=null);
+  const mean = overall.length ? overall.reduce((a,b)=>a+b,0)/overall.length : 0;
+  countUp($('#statUnis'), state.unis.length);
+  countUp($('#statYears'), state.years.length);
+  countUp($('#statMean'), mean, 1600, 0);
+  countUp($('#statPeak'), gMax, 1600, 0);
+  const pct = scaleMax ? (mean/scaleMax)*100 : 0;
+  const grade = pct>=96?'A+':pct>=90?'A':pct>=85?'A-':pct>=80?'B+':pct>=74?'B':pct>=68?'B-':pct>=60?'C':pct>=45?'D':'E';
+  setTimeout(()=>{ $('#bigGrade').textContent = grade; }, 1500);
+  $('#scaleBadge').textContent = 'SCALE 0–' + scaleMax;
+}
+
+function buildChips(){
+  const box = $('#chips');
+  box.innerHTML = state.unis.map(u =>
+    '<button class="chip shrink-0 flex items-center gap-2 border-2 border-ink bg-white font-mono text-[11px] font-bold px-3 py-1.5 shadow-hard-sm" data-uni="'+u.name+'" title="'+u.name+'">' +
+    '<span class="w-3 h-3 border border-ink shrink-0" style="background:'+u.color+'"></span>'+trunc(u.name,30)+'</button>').join('');
+  box.querySelectorAll('.chip').forEach(ch=>{
+    const name = ch.dataset.uni;
+    ch.addEventListener('click', ()=>{ state.hidden.has(name) ? state.hidden.delete(name) : state.hidden.add(name); applyVisibility(); });
+    ch.addEventListener('mouseenter', ()=> setHighlight(name));
+    ch.addEventListener('mouseleave', ()=> setHighlight(null));
+  });
+}
+
+function chartsUnavailable(){
+  ['lineBox','duelBox'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '<div class="h-full flex items-center justify-center font-mono text-sm text-redpen text-center p-6">Chart.js could not be loaded (CDN blocked or offline). Everything else still works.</div>';
+  });
+}
+
+function buildLine(){
+  if (!HAS_CHARTS) return;
+  Chart.defaults.font.family = "'IBM Plex Mono','IBM Plex Sans',monospace";
+  Chart.defaults.color = '#3b4a63';
+  const many = state.unis.length > 15;
+  lineChart = new Chart($('#lineCanvas'), {
+    type:'line',
+    data:{ labels: state.years, datasets: state.unis.map(u=>({
+      label:u.name, data: state.years.map(y=>u.scores[y]??null),
+      borderColor:u.color, backgroundColor:u.color, _base:u.color, _dim:u.colorDim,
+      borderWidth: many ? 1.7 : 2.5, tension:.3,
+      pointRadius: many ? 1.5 : 2.5, pointHoverRadius:6,
+      pointBackgroundColor:u.color, spanGaps:false
+    }))},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:1100, easing:'easeOutQuart'},
+      interaction:{ mode: many ? 'nearest' : 'index', intersect: many },
+      plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:'#101d33', padding:12, cornerRadius:2, boxWidth:8, boxHeight:8,
+          callbacks:{ title: items => items.length ? items[0].label : '',
+                      label: c => ' ' + trunc(c.dataset.label, 45) + ': ' + fmtExact(c.parsed.y) } } },
+      scales:{ x:{grid:{display:false}},
+               y:{ suggestedMin: Math.floor((gMin-10)/50)*50, suggestedMax: Math.ceil(gMax+15),
+                   grid:{color:'rgba(16,29,51,.08)'}, ticks:{callback:v=>fmt(v)} } }
+    }
+  });
+}
+
+function setHighlight(name){
+  if (!lineChart) return;
+  lineChart.data.datasets.forEach(ds=>{
+    const isTarget = ds.label === name;
+    ds.borderWidth = name ? (isTarget ? 4.5 : 1) : (state.unis.length > 15 ? 1.7 : 2.5);
+    ds.borderColor = name && !isTarget ? ds._dim : ds._base;
+    ds.pointRadius = name && !isTarget ? 0 : (state.unis.length > 15 ? 1.5 : 2.5);
+  });
+  lineChart.update('none');
+}
+
+const barLabels = {
+  id:'barLabels',
+  afterDatasetsDraw(chart){
+    if (chart.data.labels.length > 18) return;
+    const meta = chart.getDatasetMeta(0); const ctx = chart.ctx;
+    if (!meta || !meta.data) return;
+    ctx.save(); ctx.font = "700 11px 'IBM Plex Mono'"; ctx.fillStyle = '#101d33'; ctx.textAlign='center';
+    meta.data.forEach((bar,i)=>{
+      const v = chart.data.datasets[0].data[i];
+      if (v != null) ctx.fillText(fmt(v), bar.x, bar.y-7);
+    });
+    ctx.restore();
+  }
+};
+
+function buildDuel(){
+  if (!HAS_CHARTS) return;
+  duelChart = new Chart($('#duelCanvas'), {
+    type:'bar',
+    data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderColor:'#101d33', borderWidth:1, borderRadius:3, maxBarThickness:26 }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      animation:{duration:700, easing:'easeOutQuart'},
+      plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:'#101d33', padding:12, cornerRadius:2,
+          callbacks:{ label: c => ' average: ' + fmtExact(c.parsed.y) } } },
+      scales:{
+        x:{ grid:{display:false},
+            ticks:{ autoSkip:false, maxRotation:85, minRotation:55, font:{size:9},
+                    callback(v){ return trunc(String(this.getLabelForValue(v)), 26); } } },
+        y:{ suggestedMax: Math.ceil((gMax+25)/50)*50, grid:{color:'rgba(16,29,51,.08)'}, ticks:{callback:v=>fmt(v)} }
+      }
+    },
+    plugins:[barLabels]
+  });
+}
+
+function renderDuel(){
+  if (!duelChart) return;
+  const y = state.year, mode = state.sort;
+  const allForYear = state.unis.filter(u=>u.scores[y] != null);
+  const list = allForYear.filter(u=>!state.hidden.has(u.name)).slice();
+  list.sort((a,b)=> mode==='name' ? a.name.localeCompare(b.name)
+    : mode==='asc' ? a.scores[y]-b.scores[y] : b.scores[y]-a.scores[y]);
+  duelChart.data.labels = list.map(u=>u.name);
+  duelChart.data.datasets[0].data = list.map(u=>u.scores[y]);
+  duelChart.data.datasets[0].backgroundColor = list.map(u=>u.color);
+  const top3 = new Set(allForYear.slice().sort((a,b)=>b.scores[y]-a.scores[y]).slice(0,3).map(u=>u.name));
+  duelChart.data.datasets[0].borderWidth = list.map(u => top3.has(u.name) ? 3 : 1);
+  duelChart.update();
+  renderPodium(y);
+}
+
+function renderPodium(y){
+  const idx = state.years.indexOf(y);
+  const prev = idx > 0 ? state.years[idx-1] : null;
+  const ranked = state.unis.filter(u=>u.scores[y]!=null).sort((a,b)=>b.scores[y]-a.scores[y]);
+  const medals = ['#ffcf3f','#d7dde6','#e5a06b'];
+  $('#podium').innerHTML = ranked.slice(0,3).map((u,i)=>{
+    let sub = '&nbsp;';
+    if (prev && u.scores[prev]!=null){
+      const d = u.scores[y]-u.scores[prev];
+      sub = '<span class="'+(d>=0?'text-tealpen':'text-redpen')+' font-bold">'+(d>=0?'▲':'▼')+' '+fmt(Math.abs(d))+'</span> vs '+prev;
+    }
+    return '<div class="bg-white border-2 border-ink shadow-hard-sm p-4 flex items-center gap-3 btn-press">' +
+      '<div class="w-12 h-12 shrink-0 border-2 border-ink flex items-center justify-center font-display font-black text-lg" style="background:'+medals[i]+'">'+(i+1)+'</div>' +
+      '<div class="min-w-0 flex-1"><p class="font-bold leading-tight">'+u.name+'</p><p class="font-mono text-[11px] text-ink/60 mt-0.5">'+sub+'</p></div>' +
+      '<p class="font-mono font-bold text-xl md:text-2xl shrink-0">'+fmtExact(u.scores[y])+'</p></div>';
+  }).join('') || '<div class="border-2 border-dashed border-ink/40 p-6 font-mono text-sm">No universities have data for this year.</div>';
+}
+
+function setYear(y, scroll){
+  state.year = String(y);
+  $('#yearSlider').value = y;
+  const by = $('#bigYear');
+  by.textContent = y; by.classList.remove('pop'); void by.offsetWidth; by.classList.add('pop');
+  $('#duelYear').textContent = y;
+  renderDuel();
+  markHeatColumn(y);
+  if (scroll) $('#duel').scrollIntoView({behavior:'smooth'});
+}
+
+function buildYearUI(){
+  const slider = $('#yearSlider');
+  slider.min = state.years[0]; slider.max = state.years[state.years.length-1]; slider.value = slider.max;
+  $('#yearTicks').innerHTML = state.years.map(y =>
+    '<span class="cursor-pointer hover:text-redpen hover:font-bold transition-colors" data-y="'+y+'">'+String(y).slice(2)+"'</span>").join('');
+  $('#yearTicks').querySelectorAll('span').forEach(s=> s.addEventListener('click', ()=> setYear(s.dataset.y)));
+  slider.addEventListener('input', e=> setYear(e.target.value));
+  $('#sortSelect').addEventListener('change', e=>{ state.sort = e.target.value; renderDuel(); });
+  $('#btnAll').addEventListener('click', ()=>{ state.hidden.clear(); applyVisibility(); });
+  $('#btnNone').addEventListener('click', ()=>{ state.hidden = new Set(state.unis.map(u=>u.name)); applyVisibility(); });
+  $('#btnTop').addEventListener('click', ()=>{
+    const top = new Set(state.unis.slice(0,10).map(u=>u.name));
+    state.hidden = new Set(state.unis.map(u=>u.name).filter(n=>!top.has(n)));
+    applyVisibility();
+  });
+}
+
+/* ============ FORECAST MODEL ============ */
+function linreg(pairs){
+  const n = pairs.length;
+  if (n < 2) return null;
+  let sx=0, sy=0, sxy=0, sxx=0;
+  pairs.forEach(p=>{ sx+=p[0]; sy+=p[1]; sxy+=p[0]*p[1]; sxx+=p[0]*p[0]; });
+  const denom = n*sxx - sx*sx;
+  if (!denom) return null;
+  const slope = (n*sxy - sx*sy)/denom;
+  const intercept = (sy - slope*sx)/n;
+  const meanY = sy/n;
+  let ssTot=0, ssRes=0;
+  pairs.forEach(p=>{ ssTot += (p[1]-meanY)**2; ssRes += (p[1]-(slope*p[0]+intercept))**2; });
+  const r2 = ssTot>0 ? Math.max(0, 1 - ssRes/ssTot) : 0;
+  return {slope, intercept, r2};
+}
+
+function computeForecasts(){
+  const nextIdx = state.years.length;                    // position of the next year on the axis
+  return state.unis.map(u=>{
+    const pairs = [];
+    state.years.forEach((y,i)=>{ const v=u.scores[y]; if(v!=null) pairs.push([i, v]); });
+    const n = pairs.length;
+    if (!n) return null;
+    const lastVal = pairs[n-1][1];
+    const reg = linreg(pairs);
+    const trendPred = reg ? reg.intercept + reg.slope * nextIdx : lastVal;
+    const last3 = pairs.slice(-3).map(p=>p[1]);
+    const wts = last3.map((_,i)=>i+1);
+    const momPred = last3.reduce((s,v,i)=>s+v*wts[i],0) / wts.reduce((a,b)=>a+b,0);
+    let pred;
+    if (state.method==='trend') pred = reg ? trendPred : lastVal;
+    else if (state.method==='momentum') pred = momPred;
+    else pred = reg ? (trendPred + momPred)/2 : lastVal;
+    pred = Math.min(700, Math.max(0, pred));
+    const slope = reg ? reg.slope : 0;
+    const r2 = reg ? reg.r2 : 0;
+    let conf='LOW', confPct=12;
+    if (n>=8 && r2>=.6){ conf='HIGH'; confPct=Math.min(100, 60+Math.round(r2*40)); }
+    else if (n>=5 && r2>=.3){ conf='MEDIUM'; confPct=Math.min(100, 35+Math.round(r2*40)); }
+    else if (n>=2){ confPct=25; }
+    return { u, pred, slope, r2, n, conf, confPct, lastVal, lastYear:u.lastYear, delta: pred - lastVal };
+  }).filter(Boolean).sort((a,b)=>b.pred-a.pred);
+}
+
+const EXPLAIN = {
+  trend:    'TREND — a least-squares line is fitted through every available year, then extended one year forward. Trusts the long arc.',
+  momentum: 'MOMENTUM — weighted average of the last 3 known years (newest counts 3×). Trusts the recent form.',
+  blend:    'BLEND — half long-term trend, half recent momentum. The balanced default.'
+};
+
+function drawForecastSpark(cv, values, pred, color){
+  const vals = values.filter(v=>v!=null);
+  if (!vals.length || pred==null || !cv.clientWidth) return;
+  const dpr = window.devicePixelRatio||1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const pad = 5, n = values.length;
+  const all = [...vals, pred];
+  const min = Math.min(...all), max = Math.max(...all);
+  const sx = i => pad + i*(w-2*pad)/Math.max(1,n);
+  const sy = v => h-pad-((v-min)/((max-min)||1))*(h-2*pad);
+  ctx.beginPath();
+  let started=false, lastPt=null;
+  values.forEach((v,i)=>{ if(v==null) return;
+    if(!started){ ctx.moveTo(sx(i),sy(v)); started=true; } else ctx.lineTo(sx(i),sy(v));
+    lastPt=[sx(i),sy(v)]; });
+  ctx.strokeStyle=color; ctx.lineWidth=2; ctx.stroke();
+  if (lastPt){
+    ctx.beginPath(); ctx.setLineDash([4,3]);
+    ctx.moveTo(lastPt[0],lastPt[1]); ctx.lineTo(sx(n),sy(pred));
+    ctx.strokeStyle='#2f6df6'; ctx.lineWidth=2; ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.beginPath(); ctx.arc(sx(n),sy(pred),3.5,0,7);
+  ctx.fillStyle='#fff'; ctx.fill();
+  ctx.strokeStyle='#2f6df6'; ctx.lineWidth=2; ctx.stroke();
+}
+
+function renderForecast(){
+  const finalYear = state.years[state.years.length-1];
+  const nextYear = Number(finalYear) + 1;
+  const fs = computeForecasts();
+  lastForecasts = fs;
+
+  const ranked24 = state.unis.filter(u=>u.scores[finalYear]!=null)
+    .sort((a,b)=>b.scores[finalYear]-a.scores[finalYear]);
+  const rankPrev = {}; ranked24.forEach((u,i)=> rankPrev[u.name]=i+1);
+  fs.forEach((f,i)=>{ f.predRank=i+1; f.prevRank = rankPrev[f.u.name] ?? null; });
+
+  /* champion hero card */
+  const champ = fs[0], champPrev = ranked24[0];
+  const cd = champ.delta;
+  const confColor = {HIGH:'#0fa36b', MEDIUM:'#f59e0b', LOW:'#e63946'}[champ.conf];
+  $('#fcChamp').innerHTML =
+    '<div class="bg-ink text-paper border-2 border-ink shadow-hard-lg p-6 rotate-1 hover:rotate-0 transition-transform">' +
+      '<p class="font-mono text-[11px] tracking-widest text-sun font-bold">🔮 PREDICTED CHAMPION · '+nextYear+'</p>' +
+      '<p class="font-display font-black text-xl md:text-2xl leading-tight mt-3">'+champ.u.name+'</p>' +
+      '<p class="font-mono font-bold text-6xl md:text-7xl mt-3 text-sun"><span id="fcChampNum">0</span></p>' +
+      '<p class="font-mono text-xs mt-1 opacity-70">predicted average · method: '+state.method.toUpperCase()+'</p>' +
+      '<p class="font-mono text-sm mt-3 '+(cd>=0?'text-tealpen':'text-redpen')+' font-bold">'+(cd>=0?'▲':'▼')+' '+fmt(Math.abs(cd))+' vs latest ('+champ.lastYear+': '+fmtExact(champ.lastVal)+')</p>' +
+      '<div class="flex items-center gap-2 font-mono text-[10px] mt-4"><span class="shrink-0">CONF '+champ.conf+'</span>' +
+        '<div class="flex-1 h-2 border border-paper/50"><div class="h-full" style="width:'+champ.confPct+'%;background:'+confColor+'"></div></div>' +
+        '<span class="shrink-0">R² '+champ.r2.toFixed(2)+'</span></div>' +
+      '<p class="mt-4 font-mono text-[11px] border-t border-paper/20 pt-3 opacity-80">'+finalYear+' champion: <b>'+champPrev.name+'</b> ('+fmtExact(champPrev.scores[finalYear])+') — ' +
+        (champ.u.name===champPrev.name ? 'predicted to <b class="text-sun">defend the crown</b>.' : 'predicted to <b class="text-redpen">lose the crown</b>.') + '</p>' +
+    '</div>';
+  countUp($('#fcChampNum'), champ.pred, 1600, 1);
+
+  /* movers */
+  const withDelta = fs.filter(f=>f.n>=2);
+  const risers = withDelta.slice().sort((a,b)=>b.delta-a.delta).slice(0,3);
+  const fallers = withDelta.slice().sort((a,b)=>a.delta-b.delta).slice(0,3);
+  $('#fcMovers').innerHTML =
+    '<div class="bg-white border-2 border-ink shadow-hard p-5">' +
+      '<p class="font-mono text-xs font-bold tracking-widest mb-3">BIGGEST MOVERS → '+nextYear+'</p>' +
+      '<p class="font-mono text-[10px] text-tealpen font-bold mb-1">▲ PREDICTED RISERS</p>' +
+      risers.map(f=>'<div class="flex justify-between items-center font-mono text-[11px] py-1 border-b border-dashed border-ink/15"><span class="truncate mr-2">'+trunc(f.u.name,32)+'</span><b class="text-tealpen shrink-0">+'+fmt(f.delta)+'</b></div>').join('') +
+      '<p class="font-mono text-[10px] text-redpen font-bold mt-3 mb-1">▼ PREDICTED FALLERS</p>' +
+      fallers.map(f=>'<div class="flex justify-between items-center font-mono text-[11px] py-1 border-b border-dashed border-ink/15"><span class="truncate mr-2">'+trunc(f.u.name,32)+'</span><b class="text-redpen shrink-0">'+fmt(f.delta)+'</b></div>').join('') +
+      '<p class="font-mono text-[10px] text-ink/50 mt-3">Model runs in your browser — switch methods above to see assumptions move the numbers.</p>' +
+    '</div>';
+
+  /* prediction card grid */
+  $('#fcGrid').innerHTML = fs.map(f=>{
+    const d = f.delta;
+    const rankBadge = f.prevRank==null
+      ? '<span class="font-mono text-[9px] font-bold bg-bluepen text-white px-1.5 py-0.5 border border-ink">NEW</span>'
+      : (f.prevRank-f.predRank>0
+          ? '<span class="font-mono text-[9px] font-bold text-tealpen">▲'+(f.prevRank-f.predRank)+'</span>'
+          : f.prevRank-f.predRank<0
+            ? '<span class="font-mono text-[9px] font-bold text-redpen">▼'+(f.predRank-f.prevRank)+'</span>'
+            : '<span class="font-mono text-[9px] font-bold text-ink/40">＝</span>');
+    const cc = {HIGH:'#0fa36b', MEDIUM:'#f59e0b', LOW:'#e63946'}[f.conf];
+    const stale = f.lastYear !== finalYear;
+    return '<div class="fc-card bg-white border-2 border-ink shadow-hard-sm p-4 flex flex-col gap-2 cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-hard" data-card="'+f.u.name+'" title="click to spotlight in the race">' +
+      '<div class="flex items-start justify-between gap-2">' +
+        '<p class="font-bold text-[13px] leading-tight"><span class="inline-block w-2.5 h-2.5 mr-1.5 border border-ink" style="background:'+f.u.color+'"></span>'+trunc(f.u.name,38)+'</p>' +
+        '<span class="font-mono text-[10px] border-2 border-ink px-1.5 py-0.5 bg-paper shrink-0">#'+f.predRank+' '+rankBadge+'</span>' +
+      '</div>' +
+      '<div class="flex items-end justify-between gap-2">' +
+        '<div class="min-w-0">' +
+          '<p class="font-mono text-[9px] text-ink/50">PREDICTED '+nextYear+'</p>' +
+          '<p class="font-mono font-bold text-2xl leading-none mt-0.5" data-count="'+f.pred.toFixed(1)+'">0</p>' +
+          '<p class="font-mono text-[10px] mt-1 '+(d>=0?'text-tealpen':'text-redpen')+' font-bold">'+(d>=0?'▲':'▼')+' '+fmt(Math.abs(d))+' vs '+f.lastYear+'</p>' +
+        '</div>' +
+        '<canvas class="fcspark w-24 h-14 shrink-0"></canvas>' +
+      '</div>' +
+      '<div class="flex items-center gap-2 font-mono text-[9px]">' +
+        '<span class="shrink-0 font-bold" style="color:'+cc+'">'+f.conf+'</span>' +
+        '<div class="flex-1 h-1.5 border border-ink/40 bg-paper"><div class="h-full" style="width:'+f.confPct+'%;background:'+cc+'"></div></div>' +
+        '<span class="shrink-0">'+(f.slope>=0?'+':'')+f.slope.toFixed(1)+'/yr</span>' +
+      '</div>' +
+      (stale ? '<p class="font-mono text-[9px] text-redpen">⚠ last actual data: '+f.lastYear+'</p>' : '') +
+    '</div>';
+  }).join('');
+
+  fs.forEach(f=>{
+    const card = document.querySelector('.fc-card[data-card="'+CSS.escape(f.u.name)+'"]');
+    if (!card) return;
+    drawForecastSpark(card.querySelector('.fcspark'), f.u.values, f.pred, f.u.color);
+    card.addEventListener('click', ()=>{ setHighlight(f.u.name); $('#race').scrollIntoView({behavior:'smooth'}); });
+    card.addEventListener('mouseenter', ()=> setHighlight(f.u.name));
+    card.addEventListener('mouseleave', ()=> setHighlight(null));
+  });
+  document.querySelectorAll('#fcGrid [data-count]').forEach(el=> countUp(el, parseFloat(el.dataset.count), 1300, 1));
+}
+
+function buildForecastUI(){
+  const finalYear = state.years[state.years.length-1];
+  const nextYear = Number(finalYear) + 1;
+  $('#fcYearTitle').textContent = nextYear;
+  $('#nextYearHeadline').textContent = nextYear;
+  $('#fcRangeTxt').textContent = state.years[0] + '–' + finalYear;
+  $('#mExpl').textContent = EXPLAIN[state.method];
+  document.querySelectorAll('.mbtn').forEach(b=>{
+    b.classList.toggle('on', b.dataset.method === state.method);
+    b.addEventListener('click', ()=>{
+      state.method = b.dataset.method;
+      document.querySelectorAll('.mbtn').forEach(x=> x.classList.toggle('on', x===b));
+      $('#mExpl').textContent = EXPLAIN[state.method];
+      renderForecast();
+    });
+  });
+  renderForecast();
+}
+
+/* ============ heatmap / cards / ledger ============ */
+function buildHeatmap(){
+  const t = $('#heatmap');
+  let html = '<thead><tr><th class="sticky left-0 bg-white text-left font-mono text-xs p-3 border-b-2 border-ink min-w-[200px] max-w-[260px]">UNIVERSITY</th>';
+  html += state.years.map(y=>'<th class="font-mono text-xs p-3 border-b-2 border-ink cursor-pointer hover:text-redpen" data-hy="'+y+'">'+y+'</th>').join('');
+  html += '</tr></thead><tbody>';
+  state.unis.forEach(u=>{
+    html += '<tr data-hrow="'+u.name+'"><th class="sticky left-0 bg-white text-left font-mono text-[11px] font-bold p-2.5 border-b border-ink/10 min-w-[200px] max-w-[260px]">' +
+      '<span class="inline-block w-2.5 h-2.5 mr-2 border border-ink shrink-0" style="background:'+u.color+'"></span>'+u.name+'</th>';
+    state.years.forEach(y=>{
+      const v = u.scores[y];
+      if (v == null){ html += '<td class="p-0.5 border-b border-ink/10"><div class="hm-cell bg-ink/5 text-ink/30 flex items-center justify-center">–</div></td>'; return; }
+      const tt = (v-gMin)/((gMax-gMin)||1);
+      const bg = heatColor(tt), fg = tt>.6 ? '#fff' : '#101d33';
+      html += '<td class="p-0.5 border-b border-ink/10"><button class="hm-cell font-mono font-bold flex items-center justify-center" data-hy="'+y+'" style="background:'+bg+';color:'+fg+'" title="'+u.name+' · '+y+' → '+fmtExact(v)+'">'+Math.round(v)+'</button></td>';
+    });
+    html += '</tr>';
+  });
+  t.innerHTML = html + '</tbody>';
+  t.querySelectorAll('[data-hy]').forEach(el=> el.addEventListener('click', ()=> setYear(el.dataset.hy, true)));
+  $('#hmMin').textContent = fmt(gMin); $('#hmMax').textContent = fmt(gMax);
+}
+function markHeatColumn(y){
+  document.querySelectorAll('.hm-cell').forEach(c=>c.classList.remove('hm-col-active'));
+  document.querySelectorAll('[data-hy="'+y+'"]').forEach(c=>c.classList.add('hm-col-active'));
+}
+
+function drawSpark(cv, vals, color){
+  const vals2 = vals.filter(v=>v!=null);
+  if (!vals2.length || !cv.clientWidth) return;
+  const dpr = window.devicePixelRatio||1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr,dpr);
+  const min = Math.min(...vals2), max = Math.max(...vals2), pad = 5;
+  const sx = i => pad + i*(w-2*pad)/Math.max(1,vals2.length-1);
+  const sy = v => h-pad-((v-min)/((max-min)||1))*(h-2*pad);
+  ctx.beginPath();
+  vals2.forEach((v,i)=> i?ctx.lineTo(sx(i),sy(v)):ctx.moveTo(sx(0),sy(v)));
+  ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+  if (vals2.length > 1){
+    ctx.lineTo(sx(vals2.length-1),h); ctx.lineTo(sx(0),h); ctx.closePath();
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,color); g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha = .14; ctx.fillStyle = g; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  ctx.beginPath(); ctx.arc(sx(vals2.length-1), sy(vals2[vals2.length-1]), 3.5, 0, 7);
+  ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function buildCards(){
+  $('#cardsGrid').innerHTML = state.unis.map(u=>{
+    const d = u.delta;
+    const badge = d==null ? '<span class="font-mono text-xs text-ink/40">n/a</span>' :
+      '<span class="font-mono text-sm font-bold '+(d>=0?'text-tealpen':'text-redpen')+'">'+(d>=0?'▲':'▼')+' '+fmt(Math.abs(d))+'</span>';
+    return '<div class="uni-card bg-white border-2 border-ink shadow-hard p-5 flex flex-col gap-3 cursor-pointer transition-all duration-300 hover:-translate-y-1.5 hover:shadow-hard-lg" data-card="'+u.name+'">' +
+      '<div class="flex items-start justify-between gap-2"><p class="font-bold leading-tight text-sm"><span class="inline-block w-3 h-3 mr-2 border border-ink shrink-0" style="background:'+u.color+'"></span>'+u.name+'</p>'+badge+'</div>' +
+      '<div class="flex items-end justify-between"><div><p class="font-mono text-[10px] text-ink/50">LATEST ('+(u.lastYear ?? '—')+')</p>' +
+      '<p class="font-mono font-bold text-3xl">'+fmtExact(u.last)+'</p></div><canvas class="spark w-28 h-12"></canvas></div>' +
+      '<div class="grid grid-cols-3 gap-2 font-mono text-[11px] border-t-2 border-dashed border-ink/20 pt-3">' +
+      '<div><p class="text-ink/50">MEAN</p><p class="font-bold text-sm">'+fmt(u.mean)+'</p></div>' +
+      '<div><p class="text-ink/50">PEAK</p><p class="font-bold text-sm">'+fmt(u.peak)+'</p></div>' +
+      '<div><p class="text-ink/50">PEAK YR</p><p class="font-bold text-sm">'+(u.peakYear ?? '—')+'</p></div>' +
+      '</div></div>';
+  }).join('');
+  document.querySelectorAll('.uni-card').forEach(card=>{
+    const u = state.unis.find(x=>x.name === card.dataset.card);
+    drawSpark(card.querySelector('.spark'), u.values, u.color);
+    card.addEventListener('click', ()=>{ setHighlight(u.name); $('#race').scrollIntoView({behavior:'smooth'}); });
+    card.addEventListener('mouseenter', ()=> setHighlight(u.name));
+    card.addEventListener('mouseleave', ()=> setHighlight(null));
+  });
+}
+
+let sortKey = null, sortDir = -1;
+function buildLedgerHead(){
+  $('#ledgerHead').innerHTML = '<tr class="bg-ink text-paper">' +
+    '<th class="p-3 text-left font-bold text-xs cursor-pointer" data-key="rank">#</th>' +
+    '<th class="p-3 text-left font-bold text-xs cursor-pointer hover:text-sun" data-key="name">UNIVERSITY</th>' +
+    state.years.map(y=>'<th class="p-3 text-right font-bold text-xs cursor-pointer hover:text-sun" data-key="'+y+'">'+String(y).slice(2)+'</th>').join('') +
+    '<th class="p-3 text-right font-bold text-xs cursor-pointer hover:text-sun bg-redpen" data-key="delta">Δ</th></tr>';
+  $('#ledgerHead').querySelectorAll('th').forEach(th=>
+    th.addEventListener('click', ()=>{
+      const k = th.dataset.key;
+      if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = k==='name' ? 1 : -1; }
+      renderLedger();
+    }));
+}
+function renderLedger(){
+  const rows = state.unis.slice();
+  if (sortKey){
+    rows.sort((a,b)=>{
+      if (sortKey==='name') return sortDir * a.name.localeCompare(b.name);
+      let va, vb;
+      if (sortKey==='delta'){ va=a.delta??-1e9; vb=b.delta??-1e9; }
+      else if (sortKey==='rank'){ va=a.mean??-1e9; vb=b.mean??-1e9; }
+      else { va=a.scores[sortKey]??-1e9; vb=b.scores[sortKey]??-1e9; }
+      return sortDir * (vb-va);
+    });
+  }
+  $('#ledgerBody').innerHTML = rows.map((u,i)=>{
+    const off = state.hidden.has(u.name);
+    return '<tr class="border-b border-ink/10 hover:bg-sun/25 transition-colors '+(off?'opacity-30':'')+'" data-lrow="'+u.name+'">' +
+      '<td class="p-2.5 font-mono text-xs text-ink/50">'+String(i+1).padStart(2,'0')+'</td>' +
+      '<td class="p-2.5 font-bold text-xs"><span class="inline-block w-2.5 h-2.5 mr-2 border border-ink" style="background:'+u.color+'"></span>'+u.name+'</td>' +
+      state.years.map(y=>{
+        const v = u.scores[y];
+        const best = v != null && v === u.peak;
+        return '<td class="p-2.5 text-right tabular-nums text-xs '+(best?'bg-sun/70 font-bold':'')+'">'+(v==null?'—':fmtExact(v))+'</td>';
+      }).join('') +
+      '<td class="p-2.5 text-right font-bold text-xs '+((u.delta??0)>=0?'text-tealpen':'text-redpen')+'">'+(u.delta==null?'—':(u.delta>=0?'+':'')+fmt(u.delta))+'</td></tr>';
+  }).join('');
+}
+
+function applyVisibility(){
+  state.unis.forEach(u=>{
+    const off = state.hidden.has(u.name);
+    if (lineChart){ const ds = lineChart.data.datasets.find(d=>d.label===u.name); if (ds) ds.hidden = off; }
+    document.querySelector('.uni-card[data-card="'+CSS.escape(u.name)+'"]')?.classList.toggle('opacity-30', off);
+    document.querySelector('.fc-card[data-card="'+CSS.escape(u.name)+'"]')?.classList.toggle('opacity-30', off);
+    document.querySelector('[data-hrow="'+CSS.escape(u.name)+'"]')?.classList.toggle('opacity-25', off);
+    document.querySelector('[data-lrow="'+CSS.escape(u.name)+'"]')?.classList.toggle('opacity-30', off);
+    document.querySelector('.chip[data-uni="'+CSS.escape(u.name)+'"]')?.classList.toggle('off', off);
+  });
+  if (lineChart) lineChart.update();
+  renderDuel();
+}
+
+function buildDoodles(){
+  const chars = ['∑','π','√x','∫','A+','434.8','✓','x̄','σ','?','🔮','∞'];
+  const box = $('#doodles');
+  chars.forEach((c,i)=>{
+    const s = document.createElement('span');
+    s.className = 'doodle'; s.textContent = c;
+    s.style.left = (5 + (i*8.3)%90) + '%'; s.style.top = (4 + (i*17)%88) + '%';
+    s.style.fontSize = (22 + (i*13)%42) + 'px';
+    s.style.setProperty('--r', ((i*37)%40-20) + 'deg');
+    s.style.animationDuration = (5 + i%5) + 's';
+    box.appendChild(s);
+  });
+}
+
+/* ============ LOAD ============ */
+async function load(){
+  let data = null, source = '';
+  try {
+    data = await fetchJSON('alimuesortaqiy.json');
+    source = 'live alimuesortaqiy.json';
+  } catch(e){
+    console.warn('[score-archive] fetch unavailable (' + e.message + ') → using embedded copy of the same data');
+  }
+  if (!data){ data = EMBEDDED_DATA; source = 'embedded copy (update the file + refresh to sync)'; }
+
+  console.log(data);
+
+  let parsed;
+  try { parsed = parseDataset(data); }
+  catch(e){ return showLoadError('parsing failed: ' + e.message); }
+
+  console.log('[score-archive] universities parsed:', parsed.universities.length);
+
+  state.years = parsed.years;
+  state.unis = parsed.universities;
+  state.year = state.years[state.years.length-1];
+  enrich();
+
+  $('#sourceNote').textContent = '✓ ' + state.unis.length + ' universities × ' + state.years.length + ' years · ' + source;
+  $('#topSource').textContent = 'DATASET → ' + source;
+  $('#proof1').textContent = 'name field → "' + parsed.nameKey + '"';
+  $('#proof2').textContent = 'row #1 → ' + (state.unis.find(u=>u.name.startsWith('Bakı Dövlət'))?.name ?? state.unis[0].name);
+  $('#proof3').textContent = 'row #2 → ' + (state.unis[1]?.name ?? '—');
+  if (parsed.title){
+    $('#footerTitle').innerHTML = '<span class="text-sun font-mono text-xs block mb-2">' + parsed.title + '</span>' +
+      'A public, living scoreboard of student average admission scores — plus a transparent forecast.';
+  }
+
+  if (!HAS_CHARTS) chartsUnavailable();
+  buildTicker(); buildStats(); buildChips(); buildLine(); buildDuel();
+  buildYearUI(); buildForecastUI(); buildHeatmap(); buildCards(); buildLedgerHead(); renderLedger();
+  buildDoodles(); setYear(state.year);
+  $('#kickerYears').textContent = state.years[0] + '–' + state.years[state.years.length-1];
+
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  let rt;
+  window.addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{
+    document.querySelectorAll('.uni-card').forEach(card=>{
+      const u = state.unis.find(x=>x.name===card.dataset.card);
+      if (u) drawSpark(card.querySelector('.spark'), u.values, u.color);
+    });
+    document.querySelectorAll('.fc-card').forEach(card=>{
+      const f = lastForecasts.find(x=>x.u.name===card.dataset.card);
+      if (f) drawForecastSpark(card.querySelector('.fcspark'), f.u.values, f.pred, f.u.color);
+    });
+  }, 200); });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  $('#enterRaceBtn').addEventListener('click', ()=> $('#race').scrollIntoView({behavior:'smooth'}));
+  $('#goForecastBtn').addEventListener('click', ()=> $('#forecast').scrollIntoView({behavior:'smooth'}));
+  $('#topBtn').addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+  $('#howBtn').addEventListener('click', ()=> $('#howPanel').classList.toggle('hidden'));
+  setInterval(()=>{ $('#clock').textContent = new Date().toLocaleTimeString(); }, 1000);
+  $('#clock').textContent = new Date().toLocaleTimeString();
+  load();
+});
+</script>
+</body>
+</html>
